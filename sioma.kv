@@ -1,0 +1,164 @@
+# Archivo: sioma.kv
+# Este archivo define la estructura de TODAS las pantallas de la aplicación.
+
+# Definimos el ScreenManager como el widget raíz.
+# Kivy aplicará estas reglas a las clases de Python correspondientes.
+ScreenManager:
+    # Le damos un ID para poder acceder a él si es necesario
+    id: screen_manager
+
+    # Cada pantalla que añadimos en main.py ahora tiene su definición aquí.
+    LoginScreen:
+        name: 'login'
+        # Ahora accedemos a los widgets de la pantalla a través del 'id'
+        # El código Python los encontrará en self.ids.<id_name>
+
+    HomeScreen:
+        name: 'home'
+
+    EnrollmentScreen:
+        name: 'enrollment'
+
+<LoginScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 30
+        spacing: 20
+
+        Label:
+            text: 'Inicio de Sesión - Operario'
+            font_size: '24sp'
+            size_hint_y: None
+            height: 100
+
+        Label: # Espaciador
+            size_hint_y: 0.5
+
+        TextInput:
+            id: usuario_input # Le damos un ID
+            hint_text: 'Usuario'
+            multiline: False
+            size_hint_y: None
+            height: 44
+            
+        TextInput:
+            id: password_input # Le damos un ID
+            hint_text: 'Contraseña'
+            password: True
+            multiline: False
+            size_hint_y: None
+            height: 44
+
+        Button:
+            text: 'Ingresar'
+            font_size: '20sp'
+            size_hint_y: None
+            height: 50
+            on_press: root.validar_credenciales() # 'root' se refiere a la instancia de LoginScreen
+
+        Label:
+            id: status_label # Le damos un ID
+            text: ''
+            color: (1, 0, 0, 1)
+
+<HomeScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 30
+        spacing: 20
+
+        Label:
+            text: 'Sistema de Asistencia SIOMA'
+            font_size: '32sp'
+            size_hint_y: None
+            height: 100
+
+        Button:
+            text: 'Registrar Nuevo Trabajador'
+            font_size: '20sp'
+            on_press: root.manager.current = 'enrollment' # Cambiamos de pantalla
+
+        Button:
+            text: 'Iniciar Registro de Asistencia'
+            font_size: '20sp'
+
+<EnrollmentScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 20
+        spacing: 10
+
+        Label:
+            text: 'Registrar Nuevo Trabajador'
+            font_size: '24sp'
+            size_hint_y: None
+            height: 60
+
+        TextInput:
+            id: cedula_input
+            hint_text: 'Cédula del trabajador'
+            multiline: False
+            size_hint_y: None
+            height: 44
+            
+        TextInput:
+            id: nombre_input
+            hint_text: 'Nombre completo'
+            multiline: False
+            size_hint_y: None
+            height: 44
+
+        # --- CAMBIO IMPORTANTE: Usamos un AnchorLayout para superponer ---
+        # El placeholder y la cámara ocuparán el mismo espacio.
+        AnchorLayout:
+            size_hint_y: 0.6
+
+            # El widget de la cámara, pero apagado por defecto
+            Camera:
+                id: camera_view
+                resolution: (640, 480)
+                play: False # <-- APAGADA POR DEFECTO
+
+            # Un botón que actúa como placeholder
+            Button:
+                id: activate_camera_button
+                text: 'Presionar para Activar Cámara'
+                font_size: '20sp'
+                # Este botón será visible solo cuando la cámara esté apagada
+                opacity: 1 if not camera_view.play else 0
+                on_press: root.toggle_camera(True)
+
+
+        # Un layout horizontal para los botones de control
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 10
+            size_hint_y: None
+            height: 50
+
+            # --- NUEVA LÓGICA DE BOTONES ---
+            Button:
+                id: capture_button
+                text: '1. Capturar Foto'
+                # Habilitado solo cuando la cámara está encendida
+                disabled: not camera_view.play
+                on_press: root.capturar_y_procesar()
+
+            Button:
+                id: save_button
+                text: '2. Guardar Trabajador'
+                disabled: True
+                on_press: root.guardar_trabajador()
+
+        Label:
+            id: status_label
+            text: 'Llene los datos y active la cámara.'
+            size_hint_y: 0.1
+        
+        Button:
+            text: 'Volver al Inicio'
+            size_hint_y: None
+            height: 40
+            on_press:
+                root.toggle_camera(False) # Asegurarse de apagar la cámara al salir
+                root.manager.current = 'home'
